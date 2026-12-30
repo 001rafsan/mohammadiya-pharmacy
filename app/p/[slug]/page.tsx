@@ -17,7 +17,7 @@ export default async function Page({ params }: P) {
   const p = product((await params).slug); if (!p) notFound(); const c = cat(p.cat)!, g = generic(p);
   // Goes well together: same problem first, then same shelf. Never another brand of the same medicine, and never baby milk.
   const near = products.filter((x) => x.slug !== p.slug && !x.milk && !x.rx && (!p.gen || x.gen !== p.gen)).map((x) => ({ x, s: x.probs.filter((k) => p.probs.includes(k)).length * 3 + (x.cat === p.cat ? 2 : 0) + (x.sec === p.sec ? 2 : 0) })).filter((x) => x.s > 1).sort((a, b) => b.s - a.s).map((x) => x.x).filter((x, i, l) => !x.gen || l.findIndex((y) => y.gen === x.gen) === i).slice(0, 10);
-  const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.plain, image: `${site.url}${pic(p.slug)}`, brand: { "@type": "Brand", name: p.maker }, offers: { "@type": "Offer", priceCurrency: "BDT", price: p.price, availability: "https://schema.org/InStock", url: `${site.url}/p/${p.slug}` } };
+  const ld = { "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.plain, image: new URL(pic(p.slug), site.url).href, brand: { "@type": "Brand", name: p.maker }, offers: { "@type": "Offer", priceCurrency: "BDT", price: p.price, availability: "https://schema.org/InStock", url: `${site.url}/p/${p.slug}` } };
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} /><div className="wrap pb-16 pt-5"><Crumbs list={[[c.name, `/shop/${c.id}`], [p.name]]} /><Buy slug={p.slug} /></div>
     <div className="wrap grid gap-16 overflow-x-clip pb-24 pt-4 lg:gap-24 [&>*]:min-w-0">
       {p.gen && <Brands gen={p.gen} now={p.slug} />}{p.gen && <Leaflet gen={p.gen} />}{p.gen && <Safety gen={p.gen} />}
