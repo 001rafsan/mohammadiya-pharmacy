@@ -3,7 +3,7 @@ export const site = {
   name: "Mohammadiya",
   bangla: "মোহাম্মদীয়া",
   tagline: "Medicine and health care, brought home",
-  url: "https://mohammadiya.example",
+  url: process.env.NEXT_PUBLIC_SITE ?? "https://mohammadiya.example",
   phone: "09600-000000",
   whatsapp: "01700-000000",
   email: "help@mohammadiya.example",

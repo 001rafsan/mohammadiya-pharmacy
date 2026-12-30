@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { base } from "@/lib/base";
 
 /**
  * Organs made of glass. The shapes are the open models of the Human Reference Atlas (see /credits), made small by scripts/organs.mjs.
@@ -47,7 +48,7 @@ const core = shared + /* glsl */ `uniform float uDim; void main() {
 type Part = { kind: string; count: number; idx: number; v: [number, number]; x: [number, number] };
 const files = new Map<OrganId, Promise<{ size: [number, number, number]; parts: { kind: string; geo: THREE.BufferGeometry }[] }>>();
 async function fetchOrgan(id: OrganId) {
-  await MeshoptDecoder.ready; const r = await fetch(`/organs/${id}.bin`); if (!r.ok) throw new Error("organ " + id); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) as { size: [number, number, number]; parts: Part[] }, from = 4 + n;
+  await MeshoptDecoder.ready; const r = await fetch(`${base}/organs/${id}.bin`); if (!r.ok) throw new Error("organ " + id); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) as { size: [number, number, number]; parts: Part[] }, from = 4 + n;
   return { size: head.size, parts: head.parts.map((p) => { const v = new Uint8Array(p.count * 12), x = new Uint8Array(p.idx * 4); MeshoptDecoder.decodeVertexBuffer(v, p.count, 12, new Uint8Array(b, from + p.v[0], p.v[1])); MeshoptDecoder.decodeIndexBuffer(x, p.idx, 4, new Uint8Array(b, from + p.x[0], p.x[1]));
     const geo = new THREE.BufferGeometry(), all = new THREE.InterleavedBuffer(new Int16Array(v.buffer), 6); geo.setAttribute("position", new THREE.InterleavedBufferAttribute(all, 3, 0, true)); geo.setAttribute("normal", new THREE.InterleavedBufferAttribute(all, 3, 3, true)); geo.setIndex(new THREE.BufferAttribute(p.count < 65536 ? Uint16Array.from(new Uint32Array(x.buffer)) : new Uint32Array(x.buffer), 1)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.75); return { kind: p.kind, geo }; }) };
 }

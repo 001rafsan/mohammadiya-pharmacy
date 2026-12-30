@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Glass, OrganId } from "./glass";
 import type { Stage } from "./stage";
+import { base } from "@/lib/base";
 
 /**
  * A glass organ that turns a little towards the pointer and can be turned by hand.
@@ -35,7 +36,7 @@ export function Organ({ id, breathe, hold, className, first }: { id: OrganId; br
   return (
     <div ref={host} className={className} aria-hidden style={hold ? { touchAction: "pan-y", cursor: "grab" } : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/organs/${poster}.webp`} alt="" width={1000} height={1000} fetchPriority={first ? "high" : undefined} loading={first ? "eager" : "lazy"} draggable={false} className="absolute inset-0 size-full object-contain transition-opacity duration-500" style={{ opacity: live ? 0 : 1 }} />
+      <img src={`${base}/organs/${poster}.webp`} alt="" width={1000} height={1000} fetchPriority={first ? "high" : undefined} loading={first ? "eager" : "lazy"} draggable={false} className="absolute inset-0 size-full object-contain transition-opacity duration-500" style={{ opacity: live ? 0 : 1 }} />
     </div>
   );
 }

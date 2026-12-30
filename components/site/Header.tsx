@@ -11,6 +11,7 @@ import { areas, site, speeds } from "@/lib/site";
 import { bill, set, useStore } from "@/lib/store";
 import { Logo } from "./Logo";
 import { Search } from "./Search";
+import { base } from "@/lib/base";
 
 const links = [["/shop/medicine", "Medicines"], ["/lab-tests", "Lab tests"], ["/doctors", "Doctors"], ["/prescription", "Prescription"], ["/offers", "Offers"]] as const;
 /** Clear over the first screen of the home page, white everywhere else. The search joins it once the form has scrolled away. */
@@ -29,7 +30,7 @@ export function Header() {
           <Link href="/" aria-label={`${site.name}, home`} className="mr-auto flex min-h-11 items-center lg:mr-0"><Logo className="text-[21.5px] max-[359px]:text-[20px] sm:text-[23px] xl:text-[24px]" /></Link>
           <nav aria-label="Shop" className={cx("hidden items-center gap-x-[18px] lg:flex", find ? "" : "mx-auto")}>
             <button type="button" aria-expanded={all} ref={menu} onClick={() => { setAll(!all); setWhere(false); }} className={nav}>Shop<ChevronDown size={16} aria-hidden className={cx("transition-transform", all && "rotate-180")} /></button>
-            {links.map(([h, t], i) => <Link key={h} href={h} aria-current={path === h ? "page" : undefined} className={cx(nav, find && i > 2 && "max-xl:hidden")}>{t}</Link>)}
+            {links.map(([h, t], i) => <Link key={h} href={h} aria-current={path === h || path === `${h}/` ? "page" : undefined} className={cx(nav, find && i > 2 && "max-xl:hidden")}>{t}</Link>)}
           </nav>
           {find && <Search className="hidden min-w-[150px] flex-1 lg:block" />}
           <div className="relative min-w-0"><button type="button" aria-expanded={where} onClick={() => { setWhere(!where); setAll(false); }} className={cx("flex min-h-11 min-w-11 max-w-full items-center justify-center gap-1.5 rounded-full px-2 font-medium max-lg:gap-1 max-lg:px-1 transition-colors", light ? "hover:bg-white/15" : "hover:bg-mist")}><MapPin size={18} aria-hidden className="shrink-0" /><span className="sr-only">Deliver to </span><span className="truncate max-[479px]:sr-only">{area}</span></button>
@@ -42,7 +43,7 @@ export function Header() {
         </div>
         <div className="fold lg:hidden!" data-open={find}><div className="overflow-visible! data-[off]:hidden" data-off={find ? undefined : ""}><div className="wrap pb-3"><Search /></div></div></div>
         {all && <div className="pop absolute inset-x-0 top-full border-t border-line bg-white text-ink shadow-[0_40px_60px_-30px_rgba(7,42,94,.45)] max-lg:hidden"><div className="wrap grid grid-cols-[1fr_290px] gap-8 py-7"><ul className="grid grid-cols-4 gap-x-3 gap-y-1">{cats.map((c) => <li key={c.id}><Link href={`/shop/${c.id}`} className="flex items-center gap-3 rounded-2xl p-1.5 hover:bg-mist"><Pic slug={c.show[0]} className="tile size-15 rounded-xl" /><span className="leading-tight"><span className="block font-medium">{c.name}</span><span lang="bn" className="text-[14px] text-muted">{c.bn}</span></span></Link></li>)}</ul>
-          <Link href="/#body" onClick={() => setAll(false)} className="sky group relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[22px] p-5 text-white">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/organs/lung.webp" alt="" className="absolute -bottom-8 right-0 w-[210px] transition-transform duration-700 ease-out-soft group-hover:-translate-y-2" /><span className="relative text-[21px] font-medium leading-tight tracking-tight">Where does<br />it hurt?</span><span className="go relative self-start"><ArrowUpRight size={19} aria-hidden /></span></Link></div></div>}
+          <Link href="/#body" onClick={() => setAll(false)} className="sky group relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-[22px] p-5 text-white">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${base}/organs/lung.webp`} alt="" className="absolute -bottom-8 right-0 w-[210px] transition-transform duration-700 ease-out-soft group-hover:-translate-y-2" /><span className="relative text-[21px] font-medium leading-tight tracking-tight">Where does<br />it hurt?</span><span className="go relative self-start"><ArrowUpRight size={19} aria-hidden /></span></Link></div></div>}
         <span className="sr-only">Fastest delivery to {area}: {fast.time}</span>
       </div></header>
       {all && <button type="button" aria-label="Close menu" tabIndex={-1} className="fixed inset-0 z-30 bg-ink/40 max-lg:hidden" onClick={() => setAll(false)} />}

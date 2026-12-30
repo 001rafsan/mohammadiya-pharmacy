@@ -1,3 +1,4 @@
+import { base } from "./base";
 import { photos } from "./photos";
 import { generics, type Generic } from "./generics";
 import { cats, type CatId, type ProblemId } from "./cats";
@@ -210,7 +211,7 @@ export const products: Product[] = [...medicine, ...other];
 const map = new Map(products.map((p) => [p.slug, p]));
 export const product = (slug: string) => map.get(slug);
 /** The real photo when we have one (lib/photos.ts), else our own drawing. */
-export const pic = (slug: string) => `/${photos[slug] ? "photos" : "packs"}/${slug}.webp`;
+export const pic = (slug: string) => `${base}/${photos[slug] ? "photos" : "packs"}/${slug}.webp`;
 
 export const off = (p: Product) => (p.milk ? 0 : Math.round((1 - p.price / p.mrp) * 100));
 /** Price of one tablet or capsule. */

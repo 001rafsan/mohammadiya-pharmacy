@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { FreeBar, Lines } from "@/components/site/Drawer";
 import { Empty, PageHead } from "@/components/ui/bits";
 import { cx, plural, r2, taka } from "@/lib/format";
-import { areas, speeds, type SpeedId } from "@/lib/site";
+import { areas, site, speeds, type SpeedId } from "@/lib/site";
 import { balance, bill, codeProblem, get, isPlus, keepAddress, place, set, useStore, type Paper } from "@/lib/store";
 import { packOf } from "@/lib/products";
 import { Upload } from "./Upload";
@@ -45,7 +45,7 @@ export function Checkout() {
             <Way on={how === "doctor"} go={() => { setHow("doctor"); setRxBad(""); }} t="I do not have one" x="A doctor calls you for ৳49 and decides if you need this medicine." />
           </div></Part>}
         <Part title="How fast?"><div className="grid gap-2.5 sm:grid-cols-2">{speeds.filter((s) => s.zone === zone).map((s) => { const fee = bill(cart, { code, speed: s.id, plus }).fee; return <label key={s.id} className="pick"><span className="check !min-h-0 pt-0.5"><input type="radio" name="speed" checked={speed === s.id} onChange={() => setSpeed(s.id)} /></span><span className="flex-1"><span className="flex justify-between gap-3 font-medium"><span>{s.name}</span><span className="num">{fee ? taka(fee) : "Free"}</span></span><span className="text-[15.5px] text-muted">{s.id === "urgent" && late ? "Riders start at 8 am, so by noon" : "Comes " + s.time}</span></span></label>; })}</div></Part>
-        <Part title="How do you pay?" text={pay.startsWith("Cash") ? undefined : `This is a demo, so no money moves. On the real site you would now go to ${pay === "Card" ? "the card page" : pay}.`}><Pay value={pay} onChange={setPay} /></Part>
+        <Part title="How do you pay?" text={pay.startsWith("Cash") ? (site.demo ? "This is a demo, so nothing is delivered and nobody comes to collect money." : undefined) : `This is a demo, so no money moves. On the real site you would now go to ${pay === "Card" ? "the card page" : pay}.`}><Pay value={pay} onChange={setPay} /></Part>
       </div>
       <aside className="rounded-[24px] bg-mist p-5 sm:p-6 lg:sticky lg:top-[96px]" aria-label="Your order"><h2 className="title-md mb-1">Your order</h2><Lines />
         <div className="mt-2"><FreeBar /></div>

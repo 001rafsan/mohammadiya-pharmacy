@@ -9,6 +9,7 @@ import { clock, cx, dayLong, iso, plural, taka } from "@/lib/format";
 import { product } from "@/lib/products";
 import { site, speeds } from "@/lib/site";
 import { get, put, qtyOf, say, set, stepNow, stepsOf, useStore, type Order } from "@/lib/store";
+import { base } from "@/lib/base";
 
 const icon: Record<Order["kind"], string> = { shop: "napa-500", prescription: "seclo-20", lab: "accu-chek-instant-strips", doctor: "digital-thermometer", plus: "ceevit" };
 const useTick = () => { const [, f] = useState(0); useEffect(() => { const i = setInterval(() => f((n) => n + 1), 15000); return () => clearInterval(i); }, []); };
@@ -22,7 +23,7 @@ export function Orders() {
   useTick(); const q = useSearchParams(), id = q.get("id"), fresh = q.get("new"), ready = useStore((s) => s.ready), orders = useStore((s) => s.orders), [typed, setTyped] = useState(""), [miss, setMiss] = useState(false), o = orders.find((x) => x.id === id);
   if (!ready) return <div className="wrap min-h-[70svh] pt-12"><p role="status" className="title-md">Opening your orders…</p></div>;
   if (o) return <Detail o={o} fresh={!!fresh} />;
-  const find = (e: React.FormEvent) => { e.preventDefault(); const k = typed.trim().toUpperCase(), hit = orders.some((x) => x.id === k); setMiss(!hit); if (hit) history.pushState(null, "", `/orders?id=${k}`); };
+  const find = (e: React.FormEvent) => { e.preventDefault(); const k = typed.trim().toUpperCase(), hit = orders.some((x) => x.id === k); setMiss(!hit); if (hit) history.pushState(null, "", `${base}/orders${base && "/"}?id=${k}`); };
   return <><PageHead title="Your orders" /><div className="wrap pb-24 pt-8">{id && <p role="alert" className="mb-5 rounded-2xl bg-wash p-4">We cannot find order {id.slice(0, 12)} in this browser.</p>}
     <form onSubmit={find} className="mb-8 flex max-w-[520px] gap-2"><input className="field num min-w-0 flex-1 uppercase placeholder:normal-case" aria-label="Order number" placeholder="Order number, like U7K2M9P" value={typed} aria-invalid={miss} onChange={(e) => { setTyped(e.target.value); setMiss(false); }} /><button className="btn btn-ink min-h-[52px]! rounded-[12px]!">Track</button></form>{miss && <p role="alert" className="-mt-5 mb-8 font-medium text-sale">No order with this number in this browser. Call {site.phone} and we will look.</p>}
     {orders.length ? <ul className="grid gap-3 lg:grid-cols-2">{orders.map((x) => <li key={x.id}><OrderRow o={x} /></li>)}</ul> : <Empty title="No orders yet" text="Orders, lab tests and doctor calls all show up here."><Link href="/shop" className="btn capsule">Start shopping</Link></Empty>}</div></>;

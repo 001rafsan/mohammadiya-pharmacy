@@ -8,6 +8,7 @@ import { perDay, times, write, type Dose } from "@/lib/dose";
 import { cx, taka } from "@/lib/format";
 import { off, pic, type Product } from "@/lib/products";
 import { toggleSaved, useStore } from "@/lib/store";
+import { base } from "@/lib/base";
 
 /** A product picture on a clear background: a real photo if there is one, else our own drawing. */
 export const Pic = ({ slug, className, first, alt = "" }: { slug: string; className?: string; first?: boolean; alt?: string }) => (
@@ -31,7 +32,7 @@ export const Banner = ({ title, text, children, crumbs, organ, side }: HeadProps
       {organ && <>
         <Organ id={organ} hold breathe first className="absolute -bottom-10 -right-2 -z-[1] aspect-square h-[calc(100%+76px)] max-lg:hidden xl:right-8" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/organs/${organ}.webp`} alt="" width={1000} height={1000} className="absolute -right-10 -top-8 -z-[1] w-[222px] lg:hidden" /></>}
+        <img src={`${base}/organs/${organ}.webp`} alt="" width={1000} height={1000} className="absolute -right-10 -top-8 -z-[1] w-[222px] lg:hidden" /></>}
     </div>
   </div></div>
 );

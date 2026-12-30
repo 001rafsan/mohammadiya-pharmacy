@@ -1,5 +1,7 @@
 # Mohammadiya (মোহাম্মদীয়া): online pharmacy
 
+Live demo: https://001rafsan.github.io/mohammadiya-pharmacy/
+
 Arogga, Osudpotro ar Apollo Pharmacy r function, category ar product dhore banano pharmacy website er full design. Next.js 15, React 19, three.js, GSAP.
 
 Eta ekhono **demo**. Shob kaj browser er bhitore hoy (localStorage). Kono taka kata hoy na, kono SMS jay na, kono order apnar kache ashe na.
@@ -11,6 +13,17 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build && npm start   # asol speed dekhte
 ```
+
+## GitHub e live kora
+
+GitHub Pages e kono server nei, tai site ta age plain file e lekha hoy. `main` branch e code, `gh-pages` branch e ready file.
+
+```bash
+node scripts/pages.mjs      # "out" folder e puro site (age npm run dev bondho korun)
+bash scripts/publish.sh     # out folder ta gh-pages branch e pathay
+```
+
+Onno thikanay nile `OWNER=... REPO=... node scripts/pages.mjs`.
 
 ## Page gula
 
