@@ -1,0 +1,19 @@
+"use client";
+import { useRef, useState } from "react";
+import { Camera, FileText, X } from "lucide-react";
+import { cx } from "@/lib/format";
+import { makeId, set, type Paper } from "@/lib/store";
+
+/** A small copy (about 40 KB) is kept in this browser. The real site must send the full photo to your server. */
+const shrink = (f: File) => new Promise<string | undefined>((ok) => { if (!f.type.startsWith("image/")) return ok(undefined); const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { const k = Math.min(1, 720 / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = i.width * k; c.height = i.height * k; const x = c.getContext("2d")!; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.62)); }; i.onerror = () => { URL.revokeObjectURL(u); ok(undefined); }; i.src = u; });
+
+export function Upload({ papers, onAdd, onRemove, kind = "prescription", bad, small }: { papers: Paper[]; onAdd: (p: Paper) => void; onRemove: (id: string) => void; kind?: Paper["kind"]; bad?: string; small?: boolean }) {
+  const ref = useRef<HTMLInputElement>(null), [over, setOver] = useState(false), [err, setErr] = useState("");
+  const take = async (l: FileList | null) => { const wrong: string[] = []; for (const f of [...(l ?? [])].slice(0, 5 - papers.length)) { if (!/^image\/|pdf$/.test(f.type)) { wrong.push(`${f.name} is not a photo or a PDF.`); continue; } if (f.size > 12e6) { wrong.push(`${f.name} is over 12 MB. Try a smaller photo.`); continue; } const thumb = await shrink(f); if (f.type.startsWith("image/") && !thumb) { wrong.push(`We could not open ${f.name}. Try a JPG or PNG.`); continue; } const p: Paper = { id: makeId(), name: f.name, at: Date.now(), kind, thumb }; set((s) => ({ papers: [p, ...s.papers].slice(0, 20) })); onAdd(p); } setErr(wrong.join(" ")); if (ref.current) ref.current.value = ""; };
+  return <div>
+    <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files); }} className={cx("rounded-[24px] border border-dashed transition-colors", over ? "border-ink bg-wash" : bad ? "border-sale bg-white" : "border-[#8b9ab0] bg-white")}>
+      <label className={cx("flex flex-col items-center justify-center gap-2 px-5 text-center", small ? "py-7" : "py-12 sm:py-16")}><input ref={ref} type="file" accept="image/*,application/pdf" multiple className="peer sr-only" onChange={(e) => void take(e.target.files)} /><span className="grid size-14 place-items-center rounded-full bg-leaf peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-blue"><Camera size={24} aria-hidden /></span><span className="mt-1 text-[18px] font-medium">{papers.length ? "Add another page" : "Take a photo or choose a file"}</span><span className="text-[15.5px] text-muted">Photo or PDF, up to 5 pages</span></label></div>
+    {(bad || err) && <p role="alert" className="mt-2 font-medium text-sale">{err || bad}</p>}
+    {papers.length > 0 && <ul className="mt-4 flex flex-wrap gap-3">{papers.map((p) => <li key={p.id} className="relative w-[118px]">{p.thumb ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.thumb} alt={`Photo: ${p.name}`} className="aspect-[3/4] w-full rounded-2xl object-cover" /> : <span className="grid aspect-[3/4] w-full place-items-center rounded-2xl bg-mist"><FileText size={34} aria-hidden /></span>}<span className="mt-1.5 block truncate text-[14.5px] text-muted">{p.name}</span><button type="button" aria-label={`Remove ${p.name}`} onClick={() => onRemove(p.id)} className="absolute right-1 top-1 grid size-11 place-items-center rounded-full bg-white shadow"><X size={18} /></button></li>)}</ul>}
+  </div>;
+}

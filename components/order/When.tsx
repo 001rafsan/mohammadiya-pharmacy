@@ -1,0 +1,10 @@
+"use client";
+import { cx, plusDays, today } from "@/lib/format";
+import { useEffect, useState } from "react";
+/** Seven days and a few times. Times that have passed today cannot be picked. `ends` = the hour each time closes. */
+export function When({ day, setDay, slot, setSlot, slots, ends, bad }: { day: string; setDay: (d: string) => void; slot: string; setSlot: (s: string) => void; slots: string[]; ends: number[]; bad?: string }) {
+  const [t, set] = useState(""), [h, setH] = useState(0); useEffect(() => { const n = new Date(); set(today()); setH(n.getHours() + n.getMinutes() / 60); const d = n.getHours() + 1 >= ends.at(-1)! ? plusDays(today(), 1) : today(); if (!day) setDay(d); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!t) return null; const days = Array.from({ length: 7 }, (_, i) => plusDays(t, i)), gone = (i: number, d = day) => d === t && h + 1 > ends[i];
+  return <div className="min-w-0"><div role="group" aria-label="Day" className="noscroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">{days.map((d, i) => { const x = new Date(d + "T12:00:00"), full = slots.every((_, k) => gone(k, d)); return <button key={d} type="button" disabled={full} aria-pressed={d === day} onClick={() => { setDay(d); setSlot(""); }} className={cx("flex min-w-[74px] flex-none flex-col items-center rounded-[18px] border px-3 py-2.5 leading-tight transition-colors disabled:opacity-40", d === day ? "border-ink bg-ink text-white" : "border-[#c2ccd9] bg-white hover:border-ink")}><span className="text-[15px]">{i === 0 ? "Today" : i === 1 ? "Tomorrow" : x.toLocaleDateString("en-GB", { weekday: "short" })}</span><span className="num text-[21px] font-medium">{x.getDate()}</span></button>; })}</div>
+    <div role="group" aria-label="Time" className="mt-3.5 flex flex-wrap gap-2">{slots.map((s, i) => <button key={s} type="button" disabled={gone(i)} aria-pressed={slot === s} className="chip num disabled:opacity-40" onClick={() => setSlot(s)}>{s}</button>)}</div>{bad && <p role="alert" className="mt-2 font-medium text-sale">{bad}</p>}</div>;
+}

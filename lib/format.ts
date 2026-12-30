@@ -1,0 +1,11 @@
+export const taka = (n: number) => "৳" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+export const r2 = (n: number) => Math.round(n * 100) / 100;
+export const plural = (n: number, one: string, many = one + "s") => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
+export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
+export const today = () => { const d = new Date(); return iso(d); };
+export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const plusDays = (s: string, n: number) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
+export const dayLong = (s: string) => new Date(s + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+export const clock = (t: number) => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+export const phoneOk = (s: string) => /^(\+?88)?01[3-9]\d{8}$/.test(s.replace(/[\s-]/g, ""));
+export const slugOf = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { slugOf } from "@/lib/format";
+const names = ["Square", "Beximco", "Incepta", "Renata", "ACI", "SMC", "Healthcare", "Omron", "Accu-Chek", "CeraVe", "The Ordinary", "Himalaya", "Dettol", "Durex", "Horlicks", "Whiskas"], to: Record<string, string> = { "Accu-Chek": "Roche", Durex: "Durex" };
+export const Brands = () => <section className="wrap py-20 text-center lg:py-28"><h2 className="text-[17px] font-normal tracking-normal text-muted">Shop by brand</h2><ul className="mx-auto mt-5 flex max-w-[1100px] flex-wrap justify-center gap-x-[.7em] text-[clamp(1.7rem,3.7vw,3.1rem)] font-medium tracking-[-.04em]">{names.map((n) => <li key={n}><Link href={`/brand/${slugOf(to[n] ?? n)}`} className="inline-flex min-h-[1.45em] items-center text-ink/60 transition-colors duration-300 hover:text-ink">{n}</Link></li>)}</ul><Link href="/brands" className="btn btn-line mt-8">All brands and makers</Link></section>;
